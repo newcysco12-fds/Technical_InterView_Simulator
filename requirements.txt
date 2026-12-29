@@ -1,0 +1,2 @@
+# Zero external Python packages required (standard library only).
+# Kept here so platforms like Render recognize this as a Python project.
