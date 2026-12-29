@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Technical Interview Simulator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brandHome" role="button" tabindex="0">
+      <div class="brand-logo" aria-hidden="true">AI</div>
+      <div>
+        <div class="brand-title">AI Technical Interview Simulator</div>
+        <div class="brand-sub">Adaptive mock interviews &amp; structured rubric feedback</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary navigation">
+      <button class="nav-tab active" data-view="setup">New Interview</button>
+      <button class="nav-tab" data-view="interview" id="tabInterview" disabled>Live Room</button>
+      <button class="nav-tab" data-view="report" id="tabReport" disabled>Scorecard</button>
+      <button class="nav-tab" data-view="history">History</button>
+    </nav>
+
+    <div class="mode-pill" id="modeBadge" title="Active evaluation engine">
+      <span class="dot"></span>
+      <span id="modeBadgeText">Loading...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Toast Banner -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- SETUP VIEW -->
+    <section id="view-setup" class="view active">
+      <div class="hero">
+        <span class="eyebrow">Interactive Prototype · Python Backend</span>
+        <h1>Practice realistic technical interviews with instant rubric scoring.</h1>
+        <p class="hero-copy">
+          Choose a track and seniority level. The simulator adapts difficulty in real time,
+          asks targeted follow-up probes, scores your answers across four rubric dimensions,
+          and generates an exportable hire report.
+        </p>
+      </div>
+
+      <form id="setupForm" class="card setup-card">
+        <div class="grid-2">
+          <div class="field">
+            <label for="candidateName">Candidate Name</label>
+            <input id="candidateName" type="text" maxlength="60" placeholder="e.g., Alex Rivera" value="Alex" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="levelSelect">Experience Level</label>
+              <select id="levelSelect">
+                <option value="junior">Junior (0–2 yrs)</option>
+                <option value="mid" selected>Mid-Level (2–5 yrs)</option>
+                <option value="senior">Senior (5+ yrs)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="countSelect">Core Questions</label>
+              <select id="countSelect">
+                <option value="3" selected>3 Questions</option>
+                <option value="4">4 Questions</option>
+                <option value="5">5 Questions</option>
+                <option value="6">6 Questions</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Select Interview Track</label>
+          <div id="roleGrid" class="role-grid"></div>
+        </div>
+
+        <div class="setup-footer">
+          <div class="setup-note">
+            Works <strong>100% offline</strong> out of the box. Set <code>GEMINI_API_KEY</code>,
+            <code>OPENAI_API_KEY</code>, or <code>OLLAMA_URL</code> to enable live LLM grading.
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" id="startBtn">
+            Start Mock Interview →
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- INTERVIEW ROOM VIEW -->
+    <section id="view-interview" class="view">
+      <div class="interview-layout">
+        <div class="interview-main">
+          <div class="card session-bar">
+            <div class="session-meta">
+              <div class="session-title" id="sessionTitle">Interview Session</div>
+              <div class="session-sub" id="sessionSub">Progress</div>
+            </div>
+            <div class="session-badges">
+              <span class="badge" id="difficultyBadge">MEDIUM</span>
+              <span class="timer-pill" id="questionTimer">00:00</span>
+              <button class="btn btn-ghost btn-sm" id="endEarlyBtn" type="button">End &amp; Report</button>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Transcript of completed turns -->
+          <div id="turnTimeline" class="timeline"></div>
+
+          <!-- Current question card -->
+          <div id="currentQuestionCard" class="card question-card">
+            <div class="question-head">
+              <div class="chips">
+                <span class="chip chip-accent" id="qTypeChip">Core Question</span>
+                <span class="chip" id="qTopicChip">Topic</span>
+                <span class="chip" id="qDiffChip">Medium</span>
+              </div>
+              <span class="muted small" id="qCounterLabel">Question 1 of 3</span>
+            </div>
+            <p class="question-prompt" id="qPrompt"></p>
+
+            <div id="hintsBox" class="hints-box hidden"></div>
+
+            <div class="composer">
+              <div class="composer-head">
+                <label for="answerInput">Your Response</label>
+                <span class="muted small" id="wordCount">0 words · Ctrl+Enter to submit</span>
+              </div>
+              <textarea
+                id="answerInput"
+                rows="6"
+                placeholder="Structure your answer clearly: state assumptions, walk through your approach, analyze complexity or trade-offs, and mention edge cases..."
+              ></textarea>
+
+              <div class="code-toggle-row">
+                <button type="button" class="btn btn-ghost btn-sm" id="toggleCodeBtn">
+                  + Add Code / Pseudocode
+                </button>
+                <span class="muted small" id="codeHint"></span>
+              </div>
+              <div id="codePane" class="hidden">
+                <textarea
+                  id="codeInput"
+                  class="code-editor"
+                  rows="7"
+                  spellcheck="false"
+                  placeholder="# Optional code, SQL query, or pseudocode&#10;def solve(...):&#10;    ..."
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="composer-actions">
+              <div class="left-actions">
+                <button type="button" class="btn btn-secondary" id="hintBtn">Show Hint</button>
+                <button type="button" class="btn btn-ghost" id="skipBtn">Skip Question</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="submitBtn">Submit Answer →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side panel -->
+        <aside class="interview-side">
+          <div class="card side-card">
+            <h3>Live Rubric Snapshot</h3>
+            <div class="score-ring-row">
+              <div class="big-score" id="liveOverall">--</div>
+              <div>
+                <div class="small muted">Running Average</div>
+                <div class="small" id="liveTurnCount">0 turns scored</div>
+              </div>
+            </div>
+            <div id="liveRubricBars" class="bars"></div>
+          </div>
+
+          <div class="card side-card" id="lastEvalCard">
+            <h3>Latest Feedback</h3>
+            <p class="muted small" id="lastEvalEmpty">
+              Submit your first response to see concept coverage, strengths, and coaching tips here.
+            </p>
+            <div id="lastEvalContent" class="hidden">
+              <div class="eval-feedback" id="lastEvalFeedback"></div>
+              <div class="concept-section">
+                <div class="concept-label">Matched Concepts</div>
+                <div id="matchedChips" class="chips"></div>
+              </div>
+              <div class="concept-section">
+                <div class="concept-label">Missing / Explore Next</div>
+                <div id="missingChips" class="chips"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card side-card tips-card">
+            <h3>Interview Tips</h3>
+            <ul class="tips-list">
+              <li>State assumptions &amp; constraints first.</li>
+              <li>Explicitly compare trade-offs &amp; alternatives.</li>
+              <li>Call out Big-O complexity or bottlenecks.</li>
+              <li>Mention edge cases and failure recovery.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- REPORT VIEW -->
+    <section id="view-report" class="view">
+      <div id="reportContainer"></div>
+    </section>
+
+    <!-- HISTORY VIEW -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="card-head-row">
+          <div>
+            <h2>Saved Interview Sessions</h2>
+            <p class="muted small">Stored locally in <code>data/sessions/</code> as JSON files.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="refreshHistoryBtn" type="button">Refresh</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
