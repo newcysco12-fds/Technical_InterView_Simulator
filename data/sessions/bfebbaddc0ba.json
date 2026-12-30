@@ -1,0 +1,155 @@
+{
+  "session_id": "bfebbaddc0ba",
+  "candidate_name": "Hitesh  Rameshbhai Chauhan",
+  "role": "software_engineer",
+  "level": "mid",
+  "target_questions": 3,
+  "core_questions_answered": 2,
+  "current_difficulty": "easy",
+  "status": "active",
+  "evaluator_mode": "offline-heuristic",
+  "created_at": "2026-12-30T04:29:34.896076+00:00",
+  "completed_at": null,
+  "turns": [
+    {
+      "turn_index": 1,
+      "question_id": "swe-med-1",
+      "topic": "LRU Cache Design",
+      "difficulty": "medium",
+      "question_text": "Design an LRU (Least Recently Used) cache supporting `get(key)` and `put(key, value)` in O(1) time. Explain the data structures you combine and how eviction works.",
+      "is_follow_up": false,
+      "parent_question_id": null,
+      "answer_text": "",
+      "code_text": "",
+      "hints_used": 0,
+      "elapsed_seconds": 22,
+      "skipped": true,
+      "evaluation": {
+        "scores": {
+          "accuracy": 0.0,
+          "depth": 0.0,
+          "problem_solving": 0.0,
+          "clarity": 0.0,
+          "overall": 0.0
+        },
+        "matched_concepts": [],
+        "missing_concepts": [
+          "Hash map + Doubly linked list",
+          "O(1) operations",
+          "Move-to-front update",
+          "Eviction policy",
+          "OrderedDict / edge cases"
+        ],
+        "feedback": "Question skipped. Review the reference outline below to strengthen this topic before your next mock interview.",
+        "strengths": [],
+        "improvements": [
+          "Practice articulating: Hash map + Doubly linked list, O(1) operations, Move-to-front update.",
+          "Even a partial structured answer (assumptions -> approach -> trade-offs) scores better than skipping."
+        ],
+        "ideal_outline": "Combine a hash map (`key -> node`) with a doubly linked list ordered by recency (dummy head/tail). `get` moves the node to MRU in O(1); `put` inserts/updates and evicts the LRU node when exceeding capacity. In Python, `collections.OrderedDict` offers `move_to_end` and `popitem(last=False)`.",
+        "evaluator_mode": "offline-heuristic",
+        "follow_up_question": null
+      },
+      "timestamp": "2026-12-30T04:29:57.135637+00:00",
+      "code_test_results": null,
+      "input_mode": "voice"
+    },
+    {
+      "turn_index": 2,
+      "question_id": "swe-easy-1",
+      "topic": "Hash Maps & Arrays",
+      "difficulty": "easy",
+      "question_text": "Given an integer array `nums` and an integer `target`, explain how to find two distinct indices whose values sum to `target`. Compare the brute-force approach with the optimal solution and walk through edge cases.",
+      "is_follow_up": false,
+      "parent_question_id": null,
+      "answer_text": "",
+      "code_text": "",
+      "hints_used": 0,
+      "elapsed_seconds": 32,
+      "skipped": true,
+      "evaluation": {
+        "scores": {
+          "accuracy": 0.0,
+          "depth": 0.0,
+          "problem_solving": 0.0,
+          "clarity": 0.0,
+          "overall": 0.0
+        },
+        "matched_concepts": [],
+        "missing_concepts": [
+          "Hash map lookup",
+          "Time complexity",
+          "Space trade-off",
+          "Edge cases",
+          "Single-pass logic"
+        ],
+        "feedback": "Question skipped. Review the reference outline below to strengthen this topic before your next mock interview.",
+        "strengths": [],
+        "improvements": [
+          "Practice articulating: Hash map lookup, Time complexity, Space trade-off.",
+          "Even a partial structured answer (assumptions -> approach -> trade-offs) scores better than skipping."
+        ],
+        "ideal_outline": "Start with the O(n^2) brute force nested loop. Optimize to a single-pass hash map storing `value -> index`, checking `target - num` before inserting to avoid reusing the same index. Time: O(n), Space: O(n). Mention duplicates, negative numbers, and missing pairs.",
+        "evaluator_mode": "offline-heuristic",
+        "follow_up_question": null
+      },
+      "timestamp": "2026-12-30T04:30:35.828100+00:00",
+      "code_test_results": null,
+      "input_mode": "voice"
+    }
+  ],
+  "pending_question": {
+    "question_id": "swe-easy-2",
+    "topic": "Stacks & Parsing",
+    "difficulty": "easy",
+    "prompt": "How would you validate whether a string containing `()`, `{}`, and `[]` has balanced brackets? Walk through your data structure choice, complexity, and failure modes.",
+    "is_follow_up": false,
+    "parent_question_id": null,
+    "supports_code": true,
+    "hints_revealed": [],
+    "total_hints": 2,
+    "code_language": "python",
+    "entry_point": "is_valid_brackets",
+    "starter_code": "def is_valid_brackets(s: str) -> bool:\n    \"\"\"Return True if brackets (), {}, [] are balanced.\"\"\"\n    pairs = {')': '(', '}': '{', ']': '['}\n    stack = []\n    for ch in s:\n        if ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n        else:\n            stack.append(ch)\n    return len(stack) == 0\n",
+    "test_case_count": 5
+  },
+  "asked_question_ids": [
+    "swe-med-1",
+    "swe-easy-1",
+    "swe-easy-2"
+  ],
+  "followup_used_for": [],
+  "summary": null,
+  "voice_log": [
+    {
+      "speaker": "interviewer",
+      "text": "Design an LRU (Least Recently Used) cache supporting get(key) and put(key, value) in O(1) time. Explain the data structures you combine and how eviction works.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:29:34.949469+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Question skipped. Let's move on to the next question.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:29:57.191480+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Given an integer array nums and an integer target, explain how to find two distinct indices whose values sum to target. Compare the brute-force approach with the optimal solution and walk through edge cases.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:30:02.969753+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Question skipped. Let's move on to the next question.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:30:35.880352+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "How would you validate whether a string containing (), {}, and [] has balanced brackets? Walk through your data structure choice, complexity, and failure modes.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:30:41.637485+00:00"
+    }
+  ]
+}

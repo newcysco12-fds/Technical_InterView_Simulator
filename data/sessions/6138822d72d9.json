@@ -1,0 +1,319 @@
+{
+  "session_id": "6138822d72d9",
+  "candidate_name": "Alex",
+  "role": "software_engineer",
+  "level": "mid",
+  "target_questions": 3,
+  "core_questions_answered": 3,
+  "current_difficulty": "easy",
+  "status": "completed",
+  "evaluator_mode": "offline-heuristic",
+  "created_at": "2026-12-30T03:42:20.006546+00:00",
+  "completed_at": "2026-12-30T03:45:22.612064+00:00",
+  "turns": [
+    {
+      "turn_index": 1,
+      "question_id": "swe-med-1",
+      "topic": "LRU Cache Design",
+      "difficulty": "medium",
+      "question_text": "Design an LRU (Least Recently Used) cache supporting `get(key)` and `put(key, value)` in O(1) time. Explain the data structures you combine and how eviction works.",
+      "is_follow_up": false,
+      "parent_question_id": null,
+      "answer_text": "",
+      "code_text": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key: int) -> int:\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key: int, value: int) -> None:\n        if self.capacity <= 0:\n            return\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)",
+      "hints_used": 0,
+      "elapsed_seconds": 33,
+      "skipped": false,
+      "evaluation": {
+        "scores": {
+          "accuracy": 8.9,
+          "depth": 4.96,
+          "problem_solving": 8.32,
+          "clarity": 3.8,
+          "overall": 7.0
+        },
+        "matched_concepts": [
+          "Hash map + Doubly linked list",
+          "Move-to-front update",
+          "Eviction policy",
+          "OrderedDict / edge cases"
+        ],
+        "missing_concepts": [
+          "O(1) operations"
+        ],
+        "feedback": "Solid answer with a few opportunities to go deeper. You hit 4/5 rubric concepts (80% coverage). All 2/2 coding tests passed. Adding o(1) operations would meaningfully strengthen this response.",
+        "strengths": [
+          "Passed all 2/2 automated coding test cases.",
+          "Covered core concepts: Hash map + Doubly linked list, Move-to-front update, Eviction policy, OrderedDict / edge cases.",
+          "Proactively considered edge cases or failure modes.",
+          "Provided concrete code/query implementation details."
+        ],
+        "improvements": [
+          "Address missing concepts: O(1) operations.",
+          "State time and space complexity explicitly (expected: O(1) get/put, O(capacity) space).",
+          "Compare at least one alternative approach and explain the trade-off.",
+          "Expand your answer slightly—aim for 3–5 concise sentences plus concrete details."
+        ],
+        "ideal_outline": "Combine a hash map (`key -> node`) with a doubly linked list ordered by recency (dummy head/tail). `get` moves the node to MRU in O(1); `put` inserts/updates and evicts the LRU node when exceeding capacity. In Python, `collections.OrderedDict` offers `move_to_end` and `popitem(last=False)`.",
+        "evaluator_mode": "offline-heuristic",
+        "follow_up_question": null
+      },
+      "timestamp": "2026-12-30T03:42:53.087572+00:00",
+      "code_test_results": {
+        "ok": true,
+        "compile_error": "",
+        "results": [
+          {
+            "name": "Eviction order",
+            "passed": true,
+            "input": "\"cap=2: put(1,1), put(2,2), get(1), put(3,3), get(2), put(4,4), get(1), get(3), get(4)\"",
+            "expected": "[null, null, null, 1, null, -1, null, -1, 3, 4]",
+            "actual": "[null, null, null, 1, null, -1, null, -1, 3, 4]",
+            "error": "",
+            "runtime_ms": 0.06
+          },
+          {
+            "name": "Overwrite updates recency",
+            "passed": true,
+            "input": "\"cap=2: put(1,10), put(2,20), put(1,100), put(3,30), get(1), get(2)\"",
+            "expected": "[null, null, null, null, null, 100, -1]",
+            "actual": "[null, null, null, null, null, 100, -1]",
+            "error": "",
+            "runtime_ms": 0.03
+          }
+        ],
+        "passed": 2,
+        "total": 2,
+        "runtime_ms": 0.91,
+        "mode": "tests",
+        "stdout": "",
+        "stderr": "",
+        "timed_out": false
+      },
+      "input_mode": "text"
+    },
+    {
+      "turn_index": 2,
+      "question_id": "swe-med-2",
+      "topic": "Graphs & Shortest Path",
+      "difficulty": "medium",
+      "question_text": "Explain when you would choose BFS, Dijkstra's algorithm, or Bellman-Ford to find shortest paths in a graph. Include data structures, time complexities, and constraints.",
+      "is_follow_up": false,
+      "parent_question_id": null,
+      "answer_text": "",
+      "code_text": "a=10\nc=a*10\nprint(c)\nif a>c :\n    print(\"a is max\")\nelse:\n    print(\"c is max\")",
+      "hints_used": 0,
+      "elapsed_seconds": 132,
+      "skipped": false,
+      "evaluation": {
+        "scores": {
+          "accuracy": 1.5,
+          "depth": 1.8,
+          "problem_solving": 2.8,
+          "clarity": 2.6,
+          "overall": 2.06
+        },
+        "matched_concepts": [],
+        "missing_concepts": [
+          "BFS for unweighted",
+          "Dijkstra with min-heap",
+          "Bellman-Ford negative weights",
+          "Negative cycles",
+          "Complexity comparison"
+        ],
+        "feedback": "Early-stage answer—focus on the fundamentals and structure below. You hit 0/5 rubric concepts (0% coverage). Adding bfs for unweighted would meaningfully strengthen this response.",
+        "strengths": [
+          "Provided concrete code/query implementation details."
+        ],
+        "improvements": [
+          "Address missing concepts: BFS for unweighted, Dijkstra with min-heap, Bellman-Ford negative weights.",
+          "State time and space complexity explicitly (expected: BFS O(V+E), Dijkstra O((V+E) log V), Bellman-Ford O(VE)).",
+          "Compare at least one alternative approach and explain the trade-off.",
+          "Call out edge cases, empty/invalid inputs, or failure handling.",
+          "Expand your answer slightly—aim for 3–5 concise sentences plus concrete details."
+        ],
+        "ideal_outline": "BFS with a queue solves unweighted graphs in O(V+E). Dijkstra with a binary min-heap handles non-negative weights in O((V+E) log V). Bellman-Ford relaxes edges V-1 times to support negative weights in O(VE) and detects negative cycles on an extra pass.",
+        "evaluator_mode": "offline-heuristic",
+        "follow_up_question": null
+      },
+      "timestamp": "2026-12-30T03:45:06.034339+00:00",
+      "code_test_results": null,
+      "input_mode": "text"
+    },
+    {
+      "turn_index": 3,
+      "question_id": "swe-easy-1",
+      "topic": "Hash Maps & Arrays",
+      "difficulty": "easy",
+      "question_text": "Given an integer array `nums` and an integer `target`, explain how to find two distinct indices whose values sum to `target`. Compare the brute-force approach with the optimal solution and walk through edge cases.",
+      "is_follow_up": false,
+      "parent_question_id": null,
+      "answer_text": "",
+      "code_text": "def two_sum(nums: list[int], target: int) -> list[int]:\n    \"\"\"Return two distinct indices whose values sum to target.\"\"\"\n    seen = {}\n    for i, x in enumerate(nums):\n        complement = target - x\n        if complement in seen:\n            return [seen[complement], i]\n        seen[x] = i\n    return []",
+      "hints_used": 0,
+      "elapsed_seconds": 16,
+      "skipped": false,
+      "evaluation": {
+        "scores": {
+          "accuracy": 4.4,
+          "depth": 2.44,
+          "problem_solving": 4.78,
+          "clarity": 2.6,
+          "overall": 3.73
+        },
+        "matched_concepts": [
+          "Hash map lookup"
+        ],
+        "missing_concepts": [
+          "Time complexity",
+          "Space trade-off",
+          "Edge cases",
+          "Single-pass logic"
+        ],
+        "feedback": "Early-stage answer—focus on the fundamentals and structure below. You hit 1/5 rubric concepts (20% coverage). All 4/4 coding tests passed. Adding time complexity would meaningfully strengthen this response.",
+        "strengths": [
+          "Passed all 4/4 automated coding test cases.",
+          "Covered core concepts: Hash map lookup.",
+          "Provided concrete code/query implementation details."
+        ],
+        "improvements": [
+          "Address missing concepts: Time complexity, Space trade-off, Edge cases.",
+          "State time and space complexity explicitly (expected: O(n) time, O(n) space).",
+          "Compare at least one alternative approach and explain the trade-off.",
+          "Call out edge cases, empty/invalid inputs, or failure handling.",
+          "Expand your answer slightly—aim for 3–5 concise sentences plus concrete details."
+        ],
+        "ideal_outline": "Start with the O(n^2) brute force nested loop. Optimize to a single-pass hash map storing `value -> index`, checking `target - num` before inserting to avoid reusing the same index. Time: O(n), Space: O(n). Mention duplicates, negative numbers, and missing pairs.",
+        "evaluator_mode": "offline-heuristic",
+        "follow_up_question": null
+      },
+      "timestamp": "2026-12-30T03:45:22.612036+00:00",
+      "code_test_results": {
+        "ok": true,
+        "compile_error": "",
+        "results": [
+          {
+            "name": "Basic pair",
+            "passed": true,
+            "input": "[[2, 7, 11, 15], 9]",
+            "expected": "[0, 1]",
+            "actual": "[0, 1]",
+            "error": "",
+            "runtime_ms": 0.02
+          },
+          {
+            "name": "Duplicate values",
+            "passed": true,
+            "input": "[[3, 3], 6]",
+            "expected": "[0, 1]",
+            "actual": "[0, 1]",
+            "error": "",
+            "runtime_ms": 0.01
+          },
+          {
+            "name": "Negative numbers",
+            "passed": true,
+            "input": "[[-3, 4, 3, 90], 0]",
+            "expected": "[0, 2]",
+            "actual": "[0, 2]",
+            "error": "",
+            "runtime_ms": 0.01
+          },
+          {
+            "name": "No valid pair",
+            "passed": true,
+            "input": "[[1, 2, 3], 10]",
+            "expected": "[]",
+            "actual": "[]",
+            "error": "",
+            "runtime_ms": 0.01
+          }
+        ],
+        "passed": 4,
+        "total": 4,
+        "runtime_ms": 0.6,
+        "mode": "tests",
+        "stdout": "",
+        "stderr": "",
+        "timed_out": false
+      },
+      "input_mode": "text"
+    }
+  ],
+  "pending_question": null,
+  "asked_question_ids": [
+    "swe-med-1",
+    "swe-med-2",
+    "swe-easy-1"
+  ],
+  "followup_used_for": [],
+  "summary": {
+    "overall_score": 4.26,
+    "recommendation": "No Hire (Needs Practice)",
+    "dimension_averages": {
+      "accuracy": 4.93,
+      "depth": 3.07,
+      "problem_solving": 5.3,
+      "clarity": 3.0
+    },
+    "strengths": [
+      "Passed all 2/2 automated coding test cases.",
+      "Covered core concepts: Hash map + Doubly linked list, Move-to-front update, Eviction policy, OrderedDict / edge cases.",
+      "Proactively considered edge cases or failure modes.",
+      "Provided concrete code/query implementation details.",
+      "Passed all 4/4 automated coding test cases."
+    ],
+    "improvements": [
+      "Address missing concepts: O(1) operations.",
+      "State time and space complexity explicitly (expected: O(1) get/put, O(capacity) space).",
+      "Compare at least one alternative approach and explain the trade-off.",
+      "Expand your answer slightly—aim for 3–5 concise sentences plus concrete details.",
+      "Address missing concepts: BFS for unweighted, Dijkstra with min-heap, Bellman-Ford negative weights."
+    ],
+    "total_turns": 3,
+    "core_questions": 3,
+    "skipped_count": 0,
+    "hints_used": 0,
+    "total_time_seconds": 181,
+    "topic_scores": [
+      {
+        "topic": "LRU Cache Design",
+        "score": 7.0
+      },
+      {
+        "topic": "Graphs & Shortest Path",
+        "score": 2.06
+      },
+      {
+        "topic": "Hash Maps & Arrays",
+        "score": 3.73
+      }
+    ]
+  },
+  "voice_log": [
+    {
+      "speaker": "interviewer",
+      "text": "Explain when you would choose BFS, Dijkstra's algorithm, or Bellman-Ford to find shortest paths in a graph. Include data structures, time complexities, and constraints.",
+      "source": "tts",
+      "timestamp": "2026-12-30T03:43:02.168027+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Explain when you would choose BFS, Dijkstra's algorithm, or Bellman-Ford to find shortest paths in a graph. Include data structures, time complexities, and constraints.",
+      "source": "tts",
+      "timestamp": "2026-12-30T03:43:23.523406+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Explain when you would choose BFS, Dijkstra's algorithm, or Bellman-Ford to find shortest paths in a graph. Include data structures, time complexities, and constraints.",
+      "source": "tts",
+      "timestamp": "2026-12-30T03:43:36.658072+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Explain when you would choose BFS, Dijkstra's algorithm, or Bellman-Ford to find shortest paths in a graph. Include data structures, time complexities, and constraints.",
+      "source": "tts",
+      "timestamp": "2026-12-30T03:43:48.953615+00:00"
+    }
+  ]
+}

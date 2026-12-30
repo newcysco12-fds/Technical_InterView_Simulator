@@ -1,0 +1,42 @@
+{
+  "session_id": "086bae0f101b",
+  "candidate_name": "Ronak Patel",
+  "role": "software_engineer",
+  "level": "mid",
+  "target_questions": 3,
+  "core_questions_answered": 0,
+  "current_difficulty": "medium",
+  "status": "active",
+  "evaluator_mode": "offline-heuristic",
+  "created_at": "2026-12-30T04:11:52.775725+00:00",
+  "completed_at": null,
+  "turns": [],
+  "pending_question": {
+    "question_id": "swe-med-1",
+    "topic": "LRU Cache Design",
+    "difficulty": "medium",
+    "prompt": "Design an LRU (Least Recently Used) cache supporting `get(key)` and `put(key, value)` in O(1) time. Explain the data structures you combine and how eviction works.",
+    "is_follow_up": false,
+    "parent_question_id": null,
+    "supports_code": true,
+    "hints_revealed": [],
+    "total_hints": 2,
+    "code_language": "python",
+    "entry_point": "LRUCache",
+    "starter_code": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key: int) -> int:\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key: int, value: int) -> None:\n        if self.capacity <= 0:\n            return\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n",
+    "test_case_count": 2
+  },
+  "asked_question_ids": [
+    "swe-med-1"
+  ],
+  "followup_used_for": [],
+  "summary": null,
+  "voice_log": [
+    {
+      "speaker": "interviewer",
+      "text": "Design an LRU (Least Recently Used) cache supporting get(key) and put(key, value) in O(1) time. Explain the data structures you combine and how eviction works.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:11:52.892194+00:00"
+    }
+  ]
+}

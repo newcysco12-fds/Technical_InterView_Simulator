@@ -1,0 +1,52 @@
+{
+  "session_id": "37887d57de8d",
+  "candidate_name": "Alex",
+  "role": "software_engineer",
+  "level": "junior",
+  "target_questions": 6,
+  "core_questions_answered": 0,
+  "current_difficulty": "easy",
+  "status": "active",
+  "evaluator_mode": "offline-heuristic",
+  "created_at": "2026-12-30T04:37:56.551676+00:00",
+  "completed_at": null,
+  "turns": [],
+  "pending_question": {
+    "question_id": "swe-med-2",
+    "topic": "Graphs & Shortest Path",
+    "difficulty": "medium",
+    "prompt": "Explain when you would choose BFS, Dijkstra's algorithm, or Bellman-Ford to find shortest paths in a graph. Include data structures, time complexities, and constraints.",
+    "is_follow_up": false,
+    "parent_question_id": null,
+    "supports_code": false,
+    "hints_revealed": [],
+    "total_hints": 2,
+    "code_language": "python",
+    "entry_point": "",
+    "starter_code": "",
+    "test_case_count": 0
+  },
+  "asked_question_ids": [
+    "swe-med-2"
+  ],
+  "followup_used_for": [],
+  "summary": null,
+  "voice_log": [
+    {
+      "speaker": "interviewer",
+      "text": "Explain when you would choose BFS, Dijkstra's algorithm, or Bellman-Ford to find shortest paths in a graph. Include data structures, time complexities, and constraints.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:37:56.656809+00:00"
+    }
+  ],
+  "question_plan": [
+    "swe-med-2",
+    "swe-easy-fib",
+    "swe-theory-2",
+    "swe-med-1",
+    "swe-theory-1",
+    "swe-hard-2"
+  ],
+  "planned_theory_count": 5,
+  "planned_coding_count": 1
+}

@@ -1,0 +1,162 @@
+{
+  "session_id": "036ff511a869",
+  "candidate_name": "Alex",
+  "role": "software_engineer",
+  "level": "mid",
+  "target_questions": 3,
+  "core_questions_answered": 2,
+  "current_difficulty": "easy",
+  "status": "active",
+  "evaluator_mode": "offline-heuristic",
+  "created_at": "2026-12-30T04:36:50.284678+00:00",
+  "completed_at": null,
+  "turns": [
+    {
+      "turn_index": 1,
+      "question_id": "swe-med-2",
+      "topic": "Graphs & Shortest Path",
+      "difficulty": "medium",
+      "question_text": "Explain when you would choose BFS, Dijkstra's algorithm, or Bellman-Ford to find shortest paths in a graph. Include data structures, time complexities, and constraints.",
+      "is_follow_up": false,
+      "parent_question_id": null,
+      "answer_text": "",
+      "code_text": "",
+      "hints_used": 0,
+      "elapsed_seconds": 20,
+      "skipped": true,
+      "evaluation": {
+        "scores": {
+          "accuracy": 0.0,
+          "depth": 0.0,
+          "problem_solving": 0.0,
+          "clarity": 0.0,
+          "overall": 0.0
+        },
+        "matched_concepts": [],
+        "missing_concepts": [
+          "BFS for unweighted",
+          "Dijkstra with min-heap",
+          "Bellman-Ford negative weights",
+          "Negative cycles",
+          "Complexity comparison"
+        ],
+        "feedback": "Question skipped. Review the reference outline below to strengthen this topic before your next mock interview.",
+        "strengths": [],
+        "improvements": [
+          "Practice articulating: BFS for unweighted, Dijkstra with min-heap, Bellman-Ford negative weights.",
+          "Even a partial structured answer (assumptions -> approach -> trade-offs) scores better than skipping."
+        ],
+        "ideal_outline": "BFS with a queue solves unweighted graphs in O(V+E). Dijkstra with a binary min-heap handles non-negative weights in O((V+E) log V). Bellman-Ford relaxes edges V-1 times to support negative weights in O(VE) and detects negative cycles on an extra pass.",
+        "evaluator_mode": "offline-heuristic",
+        "follow_up_question": null
+      },
+      "timestamp": "2026-12-30T04:37:10.592878+00:00",
+      "code_test_results": null,
+      "input_mode": "voice"
+    },
+    {
+      "turn_index": 2,
+      "question_id": "swe-med-1",
+      "topic": "LRU Cache Design",
+      "difficulty": "medium",
+      "question_text": "Design an LRU (Least Recently Used) cache supporting `get(key)` and `put(key, value)` in O(1) time. Explain the data structures you combine and how eviction works.",
+      "is_follow_up": false,
+      "parent_question_id": null,
+      "answer_text": "",
+      "code_text": "",
+      "hints_used": 0,
+      "elapsed_seconds": 4,
+      "skipped": true,
+      "evaluation": {
+        "scores": {
+          "accuracy": 0.0,
+          "depth": 0.0,
+          "problem_solving": 0.0,
+          "clarity": 0.0,
+          "overall": 0.0
+        },
+        "matched_concepts": [],
+        "missing_concepts": [
+          "Hash map + Doubly linked list",
+          "O(1) operations",
+          "Move-to-front update",
+          "Eviction policy",
+          "OrderedDict / edge cases"
+        ],
+        "feedback": "Question skipped. Review the reference outline below to strengthen this topic before your next mock interview.",
+        "strengths": [],
+        "improvements": [
+          "Practice articulating: Hash map + Doubly linked list, O(1) operations, Move-to-front update.",
+          "Even a partial structured answer (assumptions -> approach -> trade-offs) scores better than skipping."
+        ],
+        "ideal_outline": "Combine a hash map (`key -> node`) with a doubly linked list ordered by recency (dummy head/tail). `get` moves the node to MRU in O(1); `put` inserts/updates and evicts the LRU node when exceeding capacity. In Python, `collections.OrderedDict` offers `move_to_end` and `popitem(last=False)`.",
+        "evaluator_mode": "offline-heuristic",
+        "follow_up_question": null
+      },
+      "timestamp": "2026-12-30T04:37:21.248095+00:00",
+      "code_test_results": null,
+      "input_mode": "voice"
+    }
+  ],
+  "pending_question": {
+    "question_id": "swe-easy-1",
+    "topic": "Hash Maps & Arrays",
+    "difficulty": "easy",
+    "prompt": "Write a Python function `two_sum(nums, target)` that returns two distinct indices whose values sum to `target`. Explain your approach and compare it with brute force.",
+    "is_follow_up": false,
+    "parent_question_id": null,
+    "supports_code": true,
+    "hints_revealed": [],
+    "total_hints": 2,
+    "code_language": "python",
+    "entry_point": "two_sum",
+    "starter_code": "",
+    "test_case_count": 4
+  },
+  "asked_question_ids": [
+    "swe-med-2",
+    "swe-med-1",
+    "swe-easy-1"
+  ],
+  "followup_used_for": [],
+  "summary": null,
+  "voice_log": [
+    {
+      "speaker": "interviewer",
+      "text": "Explain when you would choose BFS, Dijkstra's algorithm, or Bellman-Ford to find shortest paths in a graph. Include data structures, time complexities, and constraints.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:36:50.431763+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Question skipped. Let's move on to the next question.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:37:10.698806+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Design an LRU (Least Recently Used) cache supporting get(key) and put(key, value) in O(1) time. Explain the data structures you combine and how eviction works.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:37:16.434531+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Question skipped. Let's move on to the next question.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:37:21.351508+00:00"
+    },
+    {
+      "speaker": "interviewer",
+      "text": "Write a Python function two_sum(nums, target) that returns two distinct indices whose values sum to target. Explain your approach and compare it with brute force.",
+      "source": "tts",
+      "timestamp": "2026-12-30T04:37:27.073350+00:00"
+    }
+  ],
+  "question_plan": [
+    "swe-med-2",
+    "swe-med-1",
+    "swe-easy-1"
+  ],
+  "planned_theory_count": 2,
+  "planned_coding_count": 1
+}
