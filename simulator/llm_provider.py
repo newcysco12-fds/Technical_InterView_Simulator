@@ -89,6 +89,7 @@ class OfflineHeuristicEvaluator:
         skipped: bool = False,
         is_follow_up: bool = False,
         allow_follow_up: bool = False,
+        code_test_results: dict[str, Any] | None = None,
     ) -> TurnEvaluation:
         if skipped or (not answer_text.strip() and not code_text.strip()):
             return TurnEvaluation(
@@ -139,6 +140,55 @@ class OfflineHeuristicEvaluator:
             term in combined for term in ("edge case", "empty", "null", "none", "duplicate", "overflow", "negative", "failure", "error")
         )
 
+        # Pure coding-only turn (candidate wrote code in the plain coding editor, no voice answer)
+        if question.supports_code and not answer_text.strip() and code_text.strip() and not is_follow_up:
+            has_tests = isinstance(code_test_results, dict) and code_test_results.get("total", 0) > 0
+            if has_tests:
+                passed = int(code_test_results.get("passed", 0))
+                total = int(code_test_results.get("total", 0))
+                ratio = passed / total
+                accuracy = _clamp(2.5 + 7.2 * ratio - min(1.2, hints_used * 0.4))
+                problem_solving = _clamp(2.8 + 6.9 * ratio - min(0.6, hints_used * 0.2))
+                depth = _clamp(4.0 + 4.0 * ratio + (1.0 if code_signals >= 4 else 0.0))
+                clarity = _clamp(5.0 + 2.5 * min(1.0, len(code_lines) / 6.0) + (1.0 if "return" in code_text else 0.0))
+                verdict = (
+                    f"Great coding solution! All {passed}/{total} test cases passed."
+                    if passed == total
+                    else f"Your code passed {passed}/{total} test cases."
+                )
+                strengths = [f"Passed {passed}/{total} automated coding test cases."] if passed > 0 else ["Submitted executable Python code."]
+                improvements = (
+                    []
+                    if passed == total
+                    else [f"Debug the remaining {total - passed} failing test case(s) and check edge cases."]
+                )
+            else:
+                accuracy = _clamp(4.5 + min(3.0, code_signals * 0.6) - min(1.2, hints_used * 0.4))
+                problem_solving = _clamp(4.5 + min(3.0, len(code_lines) * 0.4))
+                depth = _clamp(4.5 + min(2.5, code_signals * 0.5))
+                clarity = _clamp(5.0 + min(2.5, len(code_lines) * 0.35))
+                verdict = "Code submitted successfully."
+                strengths = ["Submitted structured code implementation."]
+                improvements = ["Run the automated tests to verify edge cases before submitting."]
+
+            scores = RubricScores(
+                accuracy=accuracy,
+                depth=depth,
+                problem_solving=problem_solving,
+                clarity=clarity,
+            )
+            return TurnEvaluation(
+                scores=scores,
+                matched_concepts=list(question.key_concepts[:2]) if scores.overall >= 7.0 else [],
+                missing_concepts=[] if scores.overall >= 8.0 else list(question.key_concepts[-1:]),
+                feedback=verdict,
+                strengths=strengths,
+                improvements=improvements,
+                ideal_outline=question.ideal_outline,
+                evaluator_mode=self.mode_name,
+                follow_up_question=None,
+            )
+
         # Follow-up answers are naturally more focused/shorter than primary answers
         if is_follow_up:
             length_bonus = min(1.0, word_count / 35.0)
@@ -178,6 +228,25 @@ class OfflineHeuristicEvaluator:
             if has_code and word_count >= 25:
                 clarity += 0.6
 
+        # Apply automated code test suite impact when tests were executed
+        test_summary_note = ""
+        if isinstance(code_test_results, dict) and code_test_results.get("total", 0) > 0:
+            passed = int(code_test_results.get("passed", 0))
+            total = int(code_test_results.get("total", 0))
+            pass_ratio = passed / total
+            if pass_ratio == 1.0:
+                accuracy += 0.9
+                problem_solving += 1.1
+                test_summary_note = f" All {passed}/{total} coding tests passed."
+            elif pass_ratio >= 0.5:
+                accuracy += 0.2
+                problem_solving += 0.3
+                test_summary_note = f" Passed {passed}/{total} coding tests."
+            else:
+                accuracy -= 0.6
+                problem_solving -= 0.6
+                test_summary_note = f" Only {passed}/{total} coding tests passed."
+
         # Apply transparent penalty for hints used
         hint_penalty = min(1.2, hints_used * 0.4)
         accuracy = _clamp(accuracy - hint_penalty)
@@ -194,6 +263,10 @@ class OfflineHeuristicEvaluator:
 
         # 3. Strengths & improvements
         strengths: list[str] = []
+        if isinstance(code_test_results, dict) and code_test_results.get("total", 0) > 0:
+            p, tot = int(code_test_results.get("passed", 0)), int(code_test_results.get("total", 0))
+            if p == tot:
+                strengths.append(f"Passed all {p}/{tot} automated coding test cases.")
         if matched:
             strengths.append(f"Covered core concepts: {', '.join(matched[:4])}.")
         if complexity_hits:
@@ -210,6 +283,12 @@ class OfflineHeuristicEvaluator:
             strengths.append("Attempted the question directly—keep building out technical depth.")
 
         improvements: list[str] = []
+        if isinstance(code_test_results, dict) and code_test_results.get("total", 0) > 0:
+            p, tot = int(code_test_results.get("passed", 0)), int(code_test_results.get("total", 0))
+            if p < tot:
+                improvements.append(
+                    f"Fix failing coding tests ({p}/{tot} passed) — check edge cases and return values."
+                )
         if missing:
             improvements.append(f"Address missing concepts: {', '.join(missing[:3])}.")
         if not complexity_hits and question.expected_complexity:
@@ -239,7 +318,7 @@ class OfflineHeuristicEvaluator:
         coverage_pct = int(round(coverage * 100))
         feedback = (
             f"{verdict} You hit {len(matched)}/{len(question.key_concepts)} rubric concepts "
-            f"({coverage_pct}% coverage)."
+            f"({coverage_pct}% coverage).{test_summary_note}"
         )
         if missing:
             feedback += f" Adding {missing[0].lower()} would meaningfully strengthen this response."
@@ -333,6 +412,7 @@ class BaseLLMProvider:
         skipped: bool = False,
         is_follow_up: bool = False,
         allow_follow_up: bool = False,
+        code_test_results: dict[str, Any] | None = None,
     ) -> TurnEvaluation:
         if skipped or (not answer_text.strip() and not code_text.strip()):
             return self.fallback.evaluate(
@@ -344,6 +424,7 @@ class BaseLLMProvider:
                 skipped=skipped,
                 is_follow_up=is_follow_up,
                 allow_follow_up=False,
+                code_test_results=code_test_results,
             )
         prompt = self._build_prompt(
             question, question_text, answer_text, code_text, hints_used, is_follow_up, allow_follow_up

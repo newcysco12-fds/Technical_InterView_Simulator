@@ -20,6 +20,7 @@
       <button class="nav-tab active" data-view="setup">New Interview</button>
       <button class="nav-tab" data-view="interview" id="tabInterview" disabled>Live Room</button>
       <button class="nav-tab" data-view="report" id="tabReport" disabled>Scorecard</button>
+      <button class="nav-tab" data-view="analytics">Analytics</button>
       <button class="nav-tab" data-view="history">History</button>
     </nav>
 
@@ -37,7 +38,7 @@
     <section id="view-setup" class="view active">
       <div class="hero">
         <span class="eyebrow">Interactive Prototype · Python Backend</span>
-        <h1>Practice realistic technical interviews with instant rubric scoring.</h1>
+        <h1>Practice Hard realistic technical interviews with instant rubric scoring.</h1>
         <p class="hero-copy">
           Choose a track and seniority level. The simulator adapts difficulty in real time,
           asks targeted follow-up probes, scores your answers across four rubric dimensions,
@@ -100,6 +101,7 @@
               <div class="session-sub" id="sessionSub">Progress</div>
             </div>
             <div class="session-badges">
+              <span class="chip chip-accent" id="sessionMixBadge" title="Randomized question mix for this session">Mix</span>
               <span class="badge" id="difficultyBadge">MEDIUM</span>
               <span class="timer-pill" id="questionTimer">00:00</span>
               <button class="btn btn-ghost btn-sm" id="endEarlyBtn" type="button">End &amp; Report</button>
@@ -109,48 +111,174 @@
             </div>
           </div>
 
+          <!-- Two-Way Voice Studio Bar -->
+          <div class="card voice-bar" id="voiceBar">
+            <div class="voice-bar-left">
+              <span class="voice-badge">🎙 Live Voice Interview</span>
+              <select id="voiceLangSelect" class="voice-lang-select" title="Speech language">
+                <option value="en-US" selected>English (US)</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="es-ES">Spanish</option>
+                <option value="fr-FR">French</option>
+                <option value="de-DE">German</option>
+              </select>
+              <label class="voice-auto-label" title="Automatically speak questions, listen, give spoken feedback, and advance to the next question">
+                <input type="checkbox" id="autoFlowToggle" checked />
+                <span>Hands-free auto flow</span>
+              </label>
+            </div>
+            <div class="voice-bar-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="speakQuestionBtn" title="AI assistant repeats the current question aloud">
+                🔊 Replay AI Question
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="interviewerMicBtn" title="Optional speech-to-text for a live human interviewer">
+                🎤 Interviewer Mic
+              </button>
+            </div>
+            <div id="browserVoiceWarning" class="voice-compat-warn hidden">
+              Your browser does not support Web Speech recognition (microphone dictation). Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> for live voice interviews.
+            </div>
+          </div>
+
           <!-- Transcript of completed turns -->
           <div id="turnTimeline" class="timeline"></div>
 
-          <!-- Current question card -->
+          <!-- AI Feedback Transition Card (shown between questions) -->
+          <div id="feedbackStageCard" class="card feedback-stage hidden">
+            <div class="ai-presence-row">
+              <div class="ai-avatar speaking" aria-hidden="true">AI</div>
+              <div>
+                <div class="ai-status-title" id="feedbackStageTitle">AI Interviewer Feedback</div>
+                <div class="small muted" id="feedbackStageSub">Speaking feedback aloud…</div>
+              </div>
+              <div class="wave-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <span class="turn-score" id="feedbackStageScore">-- / 10</span>
+            </div>
+            <p class="feedback-stage-text" id="feedbackStageText"></p>
+            <div class="feedback-stage-meta">
+              <div class="chips" id="feedbackStageChips"></div>
+              <div class="auto-advance-row">
+                <span class="small muted" id="autoAdvanceStatus">Moving to next question after speaking…</span>
+                <div class="auto-advance-btns">
+                  <button type="button" class="btn btn-ghost btn-sm" id="pauseAdvanceBtn">Pause</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="nextNowBtn">Next Question →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current question card (Voice-Only Answer + Coding IDE only for coding questions) -->
           <div id="currentQuestionCard" class="card question-card">
             <div class="question-head">
               <div class="chips">
                 <span class="chip chip-accent" id="qTypeChip">Core Question</span>
                 <span class="chip" id="qTopicChip">Topic</span>
                 <span class="chip" id="qDiffChip">Medium</span>
+                <span class="chip chip-code hidden" id="qTestChip">0 Tests</span>
               </div>
               <span class="muted small" id="qCounterLabel">Question 1 of 3</span>
             </div>
-            <p class="question-prompt" id="qPrompt"></p>
+
+            <!-- AI Assistant Speaking / Listening Header -->
+            <div class="ai-interviewer-banner" id="aiBanner">
+              <div class="ai-avatar" id="aiAvatar" aria-hidden="true">AI</div>
+              <div class="ai-banner-body">
+                <div class="ai-banner-state" id="aiStateLabel">AI Interviewer Ready</div>
+                <p class="question-prompt" id="qPrompt"></p>
+              </div>
+              <div class="wave-bars hidden" id="aiWaveBars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
 
             <div id="hintsBox" class="hints-box hidden"></div>
 
-            <div class="composer">
-              <div class="composer-head">
-                <label for="answerInput">Your Response</label>
-                <span class="muted small" id="wordCount">0 words · Ctrl+Enter to submit</span>
+            <!-- Voice-Only Candidate Answer Stage (NO text typing chat box) -->
+            <div class="voice-stage" id="voiceStage">
+              <div class="voice-stage-top">
+                <div class="voice-stage-label">
+                  <span class="pulse-dot hidden" id="candPulseDot"></span>
+                  <span id="candStageLabel">Click Speak Answer (or wait for AI to finish speaking)</span>
+                </div>
+                <div class="voice-stage-meta">
+                  <span class="muted small" id="wordCount">0 words spoken</span>
+                  <button type="button" class="btn btn-ghost btn-xs" id="clearSpeechBtn" title="Clear transcript and re-record">
+                    ↺ Re-record
+                  </button>
+                </div>
               </div>
-              <textarea
-                id="answerInput"
-                rows="6"
-                placeholder="Structure your answer clearly: state assumptions, walk through your approach, analyze complexity or trade-offs, and mention edge cases..."
-              ></textarea>
 
-              <div class="code-toggle-row">
-                <button type="button" class="btn btn-ghost btn-sm" id="toggleCodeBtn">
-                  + Add Code / Pseudocode
-                </button>
-                <span class="muted small" id="codeHint"></span>
+              <div class="speech-transcript-box" id="speechTranscriptBox" aria-live="polite">
+                <span id="speechFinalText"></span>
+                <span id="speechInterimText" class="speech-interim"></span>
+                <span id="speechPlaceholder" class="speech-placeholder">
+                  🎙 Speak your answer naturally. Your live voice transcript will appear here automatically — no typing required.
+                </span>
               </div>
-              <div id="codePane" class="hidden">
-                <textarea
-                  id="codeInput"
-                  class="code-editor"
-                  rows="7"
-                  spellcheck="false"
-                  placeholder="# Optional code, SQL query, or pseudocode&#10;def solve(...):&#10;    ..."
-                ></textarea>
+
+              <div id="silenceTimerWrap" class="silence-bar-wrap hidden">
+                <div class="silence-bar-label">
+                  <span id="silenceTimerText">Pause detected — submitting answer in 3s… (keep speaking to cancel)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="silence-fill" id="silenceFill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="voice-stage-controls">
+                <button type="button" class="btn btn-mic" id="candidateMicBtn">
+                  🎤 Start Speaking
+                </button>
+              </div>
+            </div>
+
+            <!-- Integrated Coding Interview Environment (shown ONLY for coding questions) -->
+            <div id="codingSection" class="coding-section hidden">
+              <div class="coding-section-head">
+                <span class="chip chip-code">Coding Environment</span>
+                <span class="muted small" id="codeHint">Write and test your solution while explaining your thought process aloud.</span>
+              </div>
+              <div id="codePane" class="ide-shell">
+                <div class="ide-toolbar">
+                  <div class="ide-toolbar-left">
+                    <span class="ide-lang-badge" id="ideLangBadge">PYTHON 3</span>
+                    <span class="ide-entry-label" id="ideEntryLabel"></span>
+                  </div>
+                  <div class="ide-toolbar-actions">
+                    <button type="button" class="btn btn-ghost btn-xs" id="ideResetBtn" title="Clear the editor">Clear</button>
+                    <button type="button" class="btn btn-secondary btn-xs" id="ideRunCodeBtn" title="Execute your code with optional stdin">▶ Run Code</button>
+                    <button type="button" class="btn btn-primary btn-xs" id="ideRunTestsBtn" title="Run automated test cases">✓ Run Tests</button>
+                  </div>
+                </div>
+                <div class="ide-editor-wrap">
+                  <div class="ide-gutter" id="ideGutter" aria-hidden="true">1</div>
+                  <textarea
+                    id="codeInput"
+                    class="ide-editor"
+                    rows="11"
+                    spellcheck="false"
+                    placeholder=""
+                  ></textarea>
+                </div>
+                <div class="ide-stdin-row">
+                  <label for="ideStdin" class="tiny muted">Custom stdin (optional, used by Run Code):</label>
+                  <input id="ideStdin" type="text" class="ide-stdin-input" placeholder="e.g. 5 10" />
+                </div>
+                <div id="ideOutputPanel" class="ide-output hidden">
+                  <div class="ide-output-head">
+                    <span id="ideOutputStatus" class="ide-status-badge">READY</span>
+                    <span id="ideRuntime" class="tiny muted"></span>
+                  </div>
+                  <div id="ideTestResults" class="ide-tests-list"></div>
+                  <pre id="ideStdout" class="ide-console hidden"></pre>
+                  <pre id="ideStderr" class="ide-console ide-console-err hidden"></pre>
+                </div>
+                <div class="ide-footnote tiny muted">
+                  Runs in an isolated Python subprocess (3s timeout, no network env). Intended for practice interviews.
+                </div>
               </div>
             </div>
 
@@ -159,7 +287,7 @@
                 <button type="button" class="btn btn-secondary" id="hintBtn">Show Hint</button>
                 <button type="button" class="btn btn-ghost" id="skipBtn">Skip Question</button>
               </div>
-              <button type="button" class="btn btn-primary" id="submitBtn">Submit Answer →</button>
+              <button type="button" class="btn btn-primary" id="submitBtn">Done Speaking &amp; Submit →</button>
             </div>
           </div>
         </div>
@@ -196,6 +324,18 @@
             </div>
           </div>
 
+          <div class="card side-card">
+            <div class="side-card-head">
+              <h3>Voice Transcript</h3>
+              <span class="tiny muted" id="voiceCountBadge">0 msgs</span>
+            </div>
+            <div id="voiceTranscriptList" class="voice-log">
+              <p class="muted small" style="margin:0">
+                Use the Interviewer or Candidate microphone buttons to capture spoken dialogue from both sides.
+              </p>
+            </div>
+          </div>
+
           <div class="card side-card tips-card">
             <h3>Interview Tips</h3>
             <ul class="tips-list">
@@ -212,6 +352,27 @@
     <!-- REPORT VIEW -->
     <section id="view-report" class="view">
       <div id="reportContainer"></div>
+    </section>
+
+    <!-- ANALYTICS VIEW -->
+    <section id="view-analytics" class="view">
+      <div class="card analytics-header-card">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.35rem">Performance Intelligence</span>
+          <h2 style="margin:0 0 0.2rem">Candidate Performance Analytics Dashboard</h2>
+          <p class="muted small" style="margin:0">Aggregated across all saved sessions, rubric dimensions, topics, coding test results, and voice interactions.</p>
+        </div>
+        <div class="analytics-filters">
+          <select id="analyticsCandidateFilter" title="Filter by candidate">
+            <option value="">All Candidates</option>
+          </select>
+          <select id="analyticsRoleFilter" title="Filter by track">
+            <option value="">All Tracks</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" id="refreshAnalyticsBtn" type="button">Refresh</button>
+        </div>
+      </div>
+      <div id="analyticsContainer"></div>
     </section>
 
     <!-- HISTORY VIEW -->

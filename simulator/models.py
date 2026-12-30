@@ -25,6 +25,10 @@ class Question:
     ideal_outline: str
     supports_code: bool = False
     expected_complexity: str = ""
+    code_language: str = "python"
+    entry_point: str = ""
+    starter_code: str = ""
+    test_cases: list[dict[str, Any]] = field(default_factory=list)
 
     def to_public_dict(self) -> dict[str, Any]:
         return {
@@ -34,6 +38,10 @@ class Question:
             "difficulty": self.difficulty,
             "prompt": self.prompt,
             "supports_code": self.supports_code,
+            "code_language": self.code_language,
+            "entry_point": self.entry_point,
+            "starter_code": self.starter_code,
+            "test_case_count": len(self.test_cases),
             "total_hints": len(self.hints),
         }
 
@@ -130,6 +138,8 @@ class InterviewTurn:
     skipped: bool
     evaluation: TurnEvaluation
     timestamp: str = field(default_factory=utc_now_iso)
+    code_test_results: dict[str, Any] | None = None
+    input_mode: str = "text"  # "text" | "voice" | "mixed"
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -153,6 +163,8 @@ class InterviewTurn:
             skipped=bool(data.get("skipped", False)),
             evaluation=TurnEvaluation.from_dict(data.get("evaluation", {})),
             timestamp=str(data.get("timestamp", utc_now_iso())),
+            code_test_results=data.get("code_test_results"),
+            input_mode=str(data.get("input_mode", "text")),
         )
 
 
@@ -167,6 +179,10 @@ class PendingQuestion:
     supports_code: bool = False
     hints_revealed: list[str] = field(default_factory=list)
     total_hints: int = 0
+    code_language: str = "python"
+    entry_point: str = ""
+    starter_code: str = ""
+    test_case_count: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -183,6 +199,10 @@ class PendingQuestion:
             supports_code=bool(data.get("supports_code", False)),
             hints_revealed=list(data.get("hints_revealed", [])),
             total_hints=int(data.get("total_hints", 0)),
+            code_language=str(data.get("code_language", "python")),
+            entry_point=str(data.get("entry_point", "")),
+            starter_code=str(data.get("starter_code", "")),
+            test_case_count=int(data.get("test_case_count", 0)),
         )
 
 
@@ -203,6 +223,10 @@ class InterviewSession:
     asked_question_ids: list[str] = field(default_factory=list)
     followup_used_for: list[str] = field(default_factory=list)
     summary: dict[str, Any] | None = None
+    voice_log: list[dict[str, Any]] = field(default_factory=list)
+    question_plan: list[str] = field(default_factory=list)
+    planned_theory_count: int = 0
+    planned_coding_count: int = 0
 
     @property
     def core_questions_answered(self) -> int:
@@ -226,6 +250,10 @@ class InterviewSession:
             "asked_question_ids": list(self.asked_question_ids),
             "followup_used_for": list(self.followup_used_for),
             "summary": self.summary,
+            "voice_log": list(self.voice_log),
+            "question_plan": list(self.question_plan),
+            "planned_theory_count": self.planned_theory_count,
+            "planned_coding_count": self.planned_coding_count,
         }
 
     @classmethod
@@ -247,4 +275,8 @@ class InterviewSession:
             asked_question_ids=list(data.get("asked_question_ids", [])),
             followup_used_for=list(data.get("followup_used_for", [])),
             summary=data.get("summary"),
+            voice_log=list(data.get("voice_log", [])),
+            question_plan=list(data.get("question_plan", [])),
+            planned_theory_count=int(data.get("planned_theory_count", 0)),
+            planned_coding_count=int(data.get("planned_coding_count", 0)),
         )

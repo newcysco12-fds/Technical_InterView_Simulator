@@ -38,14 +38,45 @@ LEVEL_TO_INITIAL_DIFFICULTY = {
 QUESTIONS: list[Question] = [
     # --- SOFTWARE ENGINEER (DSA) ---
     Question(
+        id="swe-easy-fib",
+        role="software_engineer",
+        topic="Loops & Fibonacci Series",
+        difficulty="easy",
+        prompt=(
+            "Write a Python program (define `fibonacci(n)`) that returns the first `n` terms of the "
+            "Fibonacci series starting from `0, 1` (and you can also print them). Explain the time "
+            "and space complexity compared to naive recursion."
+        ),
+        key_concepts=["Iterative loop", "Base cases (0, 1)", "Time complexity O(n)", "Space complexity", "Recursion trade-off"],
+        concept_keywords={
+            "Iterative loop": ["loop", "for", "while", "iterate", "iterative", "append", "a, b"],
+            "Base cases (0, 1)": ["base case", "n <= 0", "0", "1", "empty"],
+            "Time complexity O(n)": ["o(n)", "linear", "time complexity"],
+            "Space complexity": ["space", "o(1)", "o(n)", "memory"],
+            "Recursion trade-off": ["recursion", "recursive", "2^n", "exponential", "memoiz", "dp"],
+        },
+        follow_ups=[
+            "How would you handle printing a huge Fibonacci term without keeping the entire list in memory?",
+        ],
+        hints=[
+            "Track the previous two numbers `a, b = 0, 1` and update them inside a loop.",
+            "Handle `n <= 0` returning `[]` and `n == 1` returning `[0]`.",
+        ],
+        ideal_outline=(
+            "Use an iterative loop with two variables `a, b = 0, 1` appending `a` each step and updating "
+            "`a, b = b, a + b`. Handle `n <= 0` cleanly. Runs in O(n) time instead of naive recursion's O(2^n)."
+        ),
+        supports_code=True,
+        expected_complexity="O(n) time, O(n) output / O(1) extra space",
+    ),
+    Question(
         id="swe-easy-1",
         role="software_engineer",
         topic="Hash Maps & Arrays",
         difficulty="easy",
         prompt=(
-            "Given an integer array `nums` and an integer `target`, explain how to find two "
-            "distinct indices whose values sum to `target`. Compare the brute-force approach "
-            "with the optimal solution and walk through edge cases."
+            "Write a Python function `two_sum(nums, target)` that returns two distinct indices "
+            "whose values sum to `target`. Explain your approach and compare it with brute force."
         ),
         key_concepts=["Hash map lookup", "Time complexity", "Space trade-off", "Edge cases", "Single-pass logic"],
         concept_keywords={
@@ -77,8 +108,9 @@ QUESTIONS: list[Question] = [
         topic="Stacks & Parsing",
         difficulty="easy",
         prompt=(
-            "How would you validate whether a string containing `()`, `{}`, and `[]` has "
-            "balanced brackets? Walk through your data structure choice, complexity, and failure modes."
+            "Write a Python function `is_valid_brackets(s)` that returns `True` if a string containing "
+            "`()`, `{}`, and `[]` has balanced brackets, and `False` otherwise. Explain your data structure "
+            "choice and complexity."
         ),
         key_concepts=["Stack LIFO", "Bracket mapping", "Empty stack check", "Time & space complexity", "Odd length / early exit"],
         concept_keywords={
@@ -133,7 +165,7 @@ QUESTIONS: list[Question] = [
             "`get` moves the node to MRU in O(1); `put` inserts/updates and evicts the LRU node when exceeding capacity. "
             "In Python, `collections.OrderedDict` offers `move_to_end` and `popitem(last=False)`."
         ),
-        supports_code=True,
+        supports_code=False,
         expected_complexity="O(1) get/put, O(capacity) space",
     ),
     Question(
@@ -230,7 +262,7 @@ QUESTIONS: list[Question] = [
             "Sliding window log is exact but memory-heavy; sliding window counter approximates it cheaply. "
             "Across nodes, store state in Redis using atomic Lua scripts and plan for clock skew and fail-open/closed policy."
         ),
-        supports_code=True,
+        supports_code=False,
         expected_complexity="O(1) time per request (token bucket / counter)",
     ),
 
@@ -357,7 +389,7 @@ QUESTIONS: list[Question] = [
             "pessimistic row locking (`SELECT ... FOR UPDATE`), or optimistic locking with a `version` column. "
             "Back it with a unique constraint and understand isolation anomalies (`READ COMMITTED` vs `SERIALIZABLE`) plus retry logic."
         ),
-        supports_code=True,
+        supports_code=False,
     ),
     Question(
         id="be-hard-1",
@@ -580,7 +612,7 @@ QUESTIONS: list[Question] = [
             "Fix using `items=None` and initializing `items = [] if items is None else items` inside the body. "
             "Contrast `is` (object identity) with `==` (value equality), and note shallow vs deep copying for nested mutables."
         ),
-        supports_code=True,
+        supports_code=False,
     ),
     Question(
         id="py-med-1",
@@ -611,7 +643,7 @@ QUESTIONS: list[Question] = [
             "suspend and resume execution frames lazily, keeping O(1) memory for huge/infinite streams. "
             "Prefer lists when you need random access, `len()`, sorting, or repeated iteration."
         ),
-        supports_code=True,
+        supports_code=False,
     ),
     Question(
         id="py-med-2",
@@ -803,6 +835,271 @@ QUESTIONS: list[Question] = [
         ),
         supports_code=False,
     ),
+    # --- Extra Pure Theory & Practical Coding Questions for Balanced 6-Q Random Mix ---
+    Question(
+        id="swe-theory-1",
+        role="software_engineer",
+        topic="Hash Tables vs Balanced Trees",
+        difficulty="easy",
+        prompt=(
+            "Compare hash tables and balanced binary search trees (BSTs). When would you choose "
+            "one over the other, and what happens during hash collisions?"
+        ),
+        key_concepts=["O(1) vs O(log n)", "Ordering & range queries", "Hash collisions", "Chaining vs open addressing", "Worst-case resizing"],
+        concept_keywords={
+            "O(1) vs O(log n)": ["o(1)", "o(log n)", "constant", "logarithmic"],
+            "Ordering & range queries": ["order", "sorted", "range", "min", "max", "prefix"],
+            "Hash collisions": ["collision", "load factor", "hash function"],
+            "Chaining vs open addressing": ["chaining", "open addressing", "linear probing", "linked list"],
+            "Worst-case resizing": ["resize", "rehash", "o(n)", "amortized", "worst case"],
+        },
+        follow_ups=[
+            "Why does a high load factor degrade hash table performance, and when should you resize?",
+        ],
+        hints=[
+            "Think about whether you need range queries or sorted iteration.",
+            "Compare average O(1) lookup with guaranteed O(log n) worst-case lookup.",
+        ],
+        ideal_outline=(
+            "Hash tables offer O(1) average lookup/insert with no ordering; balanced BSTs offer guaranteed O(log n) "
+            "worst-case plus sorted order and range queries. Handle collisions via chaining or open addressing and "
+            "rehash when load factor exceeds a threshold."
+        ),
+        supports_code=False,
+    ),
+    Question(
+        id="swe-theory-2",
+        role="software_engineer",
+        topic="Processes, Threads & Memory",
+        difficulty="medium",
+        prompt=(
+            "Explain the difference between a process and a thread. How do they share memory, "
+            "what causes race conditions or deadlocks, and how do you prevent them?"
+        ),
+        key_concepts=["Address space isolation", "Shared heap vs stack", "Race conditions", "Deadlocks & Coffman", "Mutex / lock ordering"],
+        concept_keywords={
+            "Address space isolation": ["process", "isolated", "address space", "ipc", "virtual memory"],
+            "Shared heap vs stack": ["thread", "shared memory", "heap", "stack", "lightweight"],
+            "Race conditions": ["race condition", "critical section", "atomic", "data race"],
+            "Deadlocks & Coffman": ["deadlock", "circular wait", "hold and wait", "starvation"],
+            "Mutex / lock ordering": ["mutex", "lock", "semaphore", "lock ordering", "timeout"],
+        },
+        follow_ups=[
+            "What is the difference between a mutex and a semaphore in practice?",
+        ],
+        hints=[
+            "Processes have separate memory spaces; threads inside one process share the heap but have separate stacks.",
+            "Mention consistent lock acquisition ordering to break circular wait.",
+        ],
+        ideal_outline=(
+            "Processes are isolated OS instances communicating via IPC; threads share the same heap/address space "
+            "with private stacks, enabling fast context switches but risking race conditions and deadlocks. "
+            "Prevent issues with mutexes/atomics, consistent lock ordering, and timeouts."
+        ),
+        supports_code=False,
+    ),
+    Question(
+        id="py-theory-1",
+        role="python_engineer",
+        topic="Memory Management & GC",
+        difficulty="medium",
+        prompt=(
+            "How does CPython manage memory under the hood? Explain reference counting, "
+            "circular references, the cyclic garbage collector, and why memory leaks still happen in Python."
+        ),
+        key_concepts=["Reference counting", "Circular references", "Generational GC", "weakref / del", "Common leak sources"],
+        concept_keywords={
+            "Reference counting": ["reference count", "refcount", "sys.getrefcount", "zero"],
+            "Circular references": ["cycle", "circular", "self-reference"],
+            "Generational GC": ["gc", "garbage collector", "generation", "gen 0", "mark"],
+            "weakref / del": ["weakref", "context manager", "close", "__del__"],
+            "Common leak sources": ["global", "cache", "lru_cache", "closure", "unbounded", "listener"],
+        },
+        follow_ups=[
+            "How can `@functools.lru_cache` accidentally cause a memory leak on an instance method?",
+        ],
+        hints=[
+            "Reference counting frees objects immediately when refcount hits 0, except when objects form a cycle.",
+            "Python's generational GC tracks container objects across 3 generations to break cycles.",
+        ],
+        ideal_outline=(
+            "CPython primarily uses reference counting for immediate deallocation, paired with a generational cyclic GC "
+            "for container reference cycles. Leaks still happen from unbounded global caches, lingering closures, "
+            "and forgotten references (mitigate with `weakref` or bounded caches)."
+        ),
+        supports_code=False,
+    ),
+    Question(
+        id="py-theory-2",
+        role="python_engineer",
+        topic="OOP, Dunder Methods & Typing",
+        difficulty="easy",
+        prompt=(
+            "Compare Python's `@dataclass`, `NamedTuple`, and regular classes. When would you "
+            "use `__slots__`, and how does structural typing (`Protocol`) differ from inheritance?"
+        ),
+        key_concepts=["dataclass vs NamedTuple", "Mutability & memory", "__slots__ benefits", "Protocol duck typing", "ABC vs Protocol"],
+        concept_keywords={
+            "dataclass vs NamedTuple": ["dataclass", "namedtuple", "tuple", "boilerplate", "frozen"],
+            "Mutability & memory": ["immutable", "mutable", "hashable", "dict", "memory"],
+            "__slots__ benefits": ["__slots__", "slots", "attribute", "ram", "overhead"],
+            "Protocol duck typing": ["protocol", "structural", "duck typing", "typing"],
+            "ABC vs Protocol": ["abc", "abstract", "inheritance", "nominal", "interface"],
+        },
+        follow_ups=[
+            "What trade-off do you accept when adding `__slots__` to a Python class?",
+        ],
+        hints=[
+            "`NamedTuple` is immutable and tuple-backed; `@dataclass(frozen=True)` also gives immutability with richer defaults.",
+            "`Protocol` enables static duck typing without forcing subclasses to inherit.",
+        ],
+        ideal_outline=(
+            "`NamedTuple` is compact and immutable; `@dataclass` removes boilerplate and supports defaults/frozen mode. "
+            "`__slots__` eliminates per-instance `__dict__` to save memory at the cost of dynamic attributes. "
+            "`Protocol` defines structural interfaces without inheritance coupling, unlike `ABC`."
+        ),
+        supports_code=False,
+    ),
+    Question(
+        id="py-code-1",
+        role="python_engineer",
+        topic="Strings & Two Pointers",
+        difficulty="easy",
+        prompt=(
+            "Write a Python function `is_palindrome(s)` that returns `True` if `s` is a palindrome "
+            "ignoring case and non-alphanumeric characters, and `False` otherwise."
+        ),
+        key_concepts=["Two pointers / slice", "Case normalization", "Alphanumeric filtering", "O(n) time", "Edge cases"],
+        concept_keywords={
+            "Two pointers / slice": ["two pointer", "left", "right", "[::-1]", "reverse"],
+            "Case normalization": ["lower", "casefold"],
+            "Alphanumeric filtering": ["isalnum", "isalpha", "regex", "filter"],
+            "O(n) time": ["o(n)", "linear"],
+            "Edge cases": ["empty", "single", "punctuation", "space"],
+        },
+        follow_ups=[],
+        hints=[
+            "Filter characters using `ch.isalnum()` and lowercase them before comparing.",
+        ],
+        ideal_outline=(
+            "Normalize with `ch.lower()` for `ch.isalnum()` or scan from both ends with two pointers for O(n) time, O(1) extra space."
+        ),
+        supports_code=True,
+        expected_complexity="O(n) time, O(1) extra space",
+    ),
+    Question(
+        id="be-code-1",
+        role="backend_engineer",
+        topic="URL Parsing Utility",
+        difficulty="easy",
+        prompt=(
+            "Write a Python function `parse_query_params(query)` that parses a query string like "
+            "`'page=2&sort=asc&tag=python'` into a dictionary `{'page': '2', 'sort': 'asc', 'tag': 'python'}` "
+            "(ignore empty pairs)."
+        ),
+        key_concepts=["Splitting pairs", "Key=value parsing", "Empty segments", "Edge cases"],
+        concept_keywords={
+            "Splitting pairs": ["split", "&"],
+            "Key=value parsing": ["=", "split('=', 1)", "dict"],
+            "Empty segments": ["empty", "strip", "if not"],
+            "Edge cases": ["missing =", "multiple =", "empty string"],
+        },
+        follow_ups=[],
+        hints=[
+            "Split on `&` first, skip empty pieces, and use `split('=', 1)` so values containing `=` aren't broken.",
+        ],
+        ideal_outline=(
+            "Strip leading `?`, split on `&`, skip empty parts, and split each pair on `=` with maxsplit=1 to build the dict."
+        ),
+        supports_code=True,
+        expected_complexity="O(n) time, O(n) space",
+    ),
+    Question(
+        id="be-code-2",
+        role="backend_engineer",
+        topic="Sliding Window Counter",
+        difficulty="medium",
+        prompt=(
+            "Write a Python function `count_recent_requests(timestamps, now, window)` that returns "
+            "how many timestamps fall within the inclusive window `[now - window, now]`."
+        ),
+        key_concepts=["Window boundary check", "Inclusive range", "Time complexity", "Edge cases"],
+        concept_keywords={
+            "Window boundary check": ["now - window", "<=", ">="],
+            "Inclusive range": ["inclusive", "between"],
+            "Time complexity": ["o(n)", "o(log n)", "bisect"],
+            "Edge cases": ["empty", "future", "window 0"],
+        },
+        follow_ups=[],
+        hints=[
+            "Count each timestamp `ts` where `now - window <= ts <= now`.",
+        ],
+        ideal_outline=(
+            "Count timestamps satisfying `now - window <= ts <= now` in O(n) (or O(log n) with `bisect` if sorted)."
+        ),
+        supports_code=True,
+        expected_complexity="O(n) time, O(1) space",
+    ),
+    Question(
+        id="ml-theory-1",
+        role="ml_engineer",
+        topic="Transformer Architecture",
+        difficulty="medium",
+        prompt=(
+            "Explain self-attention in Transformers. Why do we scale dot products by `sqrt(d_k)`, "
+            "and why is multi-head attention preferred over a single attention head?"
+        ),
+        key_concepts=["Q, K, V matrices", "Softmax weighting", "sqrt(d_k) scaling", "Multi-head subspaces", "O(n^2) complexity"],
+        concept_keywords={
+            "Q, K, V matrices": ["query", "key", "value", "q", "k", "v"],
+            "Softmax weighting": ["softmax", "attention weight", "dot product"],
+            "sqrt(d_k) scaling": ["sqrt", "scale", "variance", "vanishing gradient"],
+            "Multi-head subspaces": ["multi-head", "head", "subspace", "parallel", "relationship"],
+            "O(n^2) complexity": ["o(n^2)", "quadratic", "context length"],
+        },
+        follow_ups=[
+            "How does FlashAttention speed up attention without changing the mathematical output?",
+        ],
+        hints=[
+            "Large dot products push softmax into flat regions with tiny gradients.",
+            "Different heads specialize in syntax, coreference, or long-range semantics.",
+        ],
+        ideal_outline=(
+            "Compute `softmax(QK^T / sqrt(d_k))V`. Scaling prevents large dot products from saturating softmax gradients. "
+            "Multi-head attention projects Q/K/V into multiple subspaces to capture diverse relationships simultaneously."
+        ),
+        supports_code=False,
+    ),
+    Question(
+        id="ml-theory-2",
+        role="ml_engineer",
+        topic="Feature Engineering & Drift",
+        difficulty="easy",
+        prompt=(
+            "After deploying an ML model to production, accuracy drops slowly over 3 months. "
+            "Explain data drift vs concept drift and how you would detect and mitigate both."
+        ),
+        key_concepts=["Data drift vs concept drift", "Distribution monitoring", "Label delay", "Retraining pipeline", "Alerting & rollback"],
+        concept_keywords={
+            "Data drift vs concept drift": ["data drift", "covariate", "concept drift", "distribution"],
+            "Distribution monitoring": ["psi", "ks test", "kl", "histogram", "drift"],
+            "Label delay": ["label", "ground truth", "delayed", "proxy"],
+            "Retraining pipeline": ["retrain", "fine-tune", "window", "shadow", "canary"],
+            "Alerting & rollback": ["alert", "rollback", "monitor", "baseline"],
+        },
+        follow_ups=[
+            "How do you monitor for model degradation when ground-truth labels arrive 30 days later?",
+        ],
+        hints=[
+            "Data drift changes P(X); concept drift changes P(y|X).",
+            "Mention PSI, KS test, and canary/shadow evaluation before promoting retrained models.",
+        ],
+        ideal_outline=(
+            "Data drift shifts input feature distributions P(X); concept drift shifts the input-to-label relationship P(y|X). "
+            "Monitor features with PSI/KS tests and proxy metrics when labels are delayed, then retrain on recent windows with shadow/canary validation."
+        ),
+        supports_code=False,
+    ),
 ]
 
 
@@ -820,3 +1117,114 @@ def get_question_by_id(question_id: str) -> Question | None:
 def get_questions_for_role(role: str) -> list[Question]:
     role_qs = [q for q in QUESTIONS if q.role == role]
     return role_qs if role_qs else list(QUESTIONS)
+
+
+# --- Integrated Coding Interview Test Suites (PLAIN BLANK EDITOR — NO AUTO-WRITTEN CODE) ---
+_CODING_SUITES: dict[str, dict[str, object]] = {
+    "swe-easy-fib": {
+        "code_language": "python",
+        "entry_point": "fibonacci",
+        "starter_code": "",
+        "test_cases": [
+            {"name": "n = 0", "args": [0], "expected": []},
+            {"name": "n = 1", "args": [1], "expected": [0]},
+            {"name": "n = 7", "args": [7], "expected": [0, 1, 1, 2, 3, 5, 8]},
+            {"name": "n = 10", "args": [10], "expected": [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]},
+        ],
+    },
+    "swe-easy-1": {
+        "code_language": "python",
+        "entry_point": "two_sum",
+        "starter_code": "",
+        "test_cases": [
+            {"name": "Basic pair", "args": [[2, 7, 11, 15], 9], "expected": [0, 1], "mode": "unordered_pair"},
+            {"name": "Duplicate values", "args": [[3, 3], 6], "expected": [0, 1], "mode": "unordered_pair"},
+            {"name": "Negative numbers", "args": [[-3, 4, 3, 90], 0], "expected": [0, 2], "mode": "unordered_pair"},
+            {"name": "No valid pair", "args": [[1, 2, 3], 10], "expected": [], "mode": "exact"},
+        ],
+    },
+    "swe-easy-2": {
+        "code_language": "python",
+        "entry_point": "is_valid_brackets",
+        "starter_code": "",
+        "test_cases": [
+            {"name": "Nested valid", "args": ["({[]})"], "expected": True},
+            {"name": "Sequential valid", "args": ["()[]{}"], "expected": True},
+            {"name": "Wrong order", "args": ["([)]"], "expected": False},
+            {"name": "Unclosed opener", "args": ["((("], "expected": False},
+            {"name": "Empty string", "args": [""], "expected": True},
+        ],
+    },
+    "swe-hard-1": {
+        "code_language": "python",
+        "entry_point": "merge_k_sorted_lists",
+        "starter_code": "",
+        "test_cases": [
+            {"name": "Three sorted lists", "args": [[[1, 4, 5], [1, 3, 4], [2, 6]]], "expected": [1, 1, 2, 3, 4, 4, 5, 6]},
+            {"name": "Contains empty lists", "args": [[[], [2, 5], [], [-1, 3]]], "expected": [-1, 2, 3, 5]},
+            {"name": "All empty", "args": [[[]]], "expected": []},
+        ],
+    },
+    "py-code-1": {
+        "code_language": "python",
+        "entry_point": "is_palindrome",
+        "starter_code": "",
+        "test_cases": [
+            {"name": "Phrase with punctuation", "args": ["A man, a plan, a canal: Panama"], "expected": True},
+            {"name": "Not a palindrome", "args": ["race a car"], "expected": False},
+            {"name": "Empty string", "args": [""], "expected": True},
+            {"name": "Numeric palindrome", "args": ["12321"], "expected": True},
+        ],
+    },
+    "be-code-1": {
+        "code_language": "python",
+        "entry_point": "parse_query_params",
+        "starter_code": "",
+        "test_cases": [
+            {"name": "Basic query", "args": ["page=2&sort=asc"], "expected": {"page": "2", "sort": "asc"}},
+            {"name": "Leading ? and empty pair", "args": ["?a=1&&b=2"], "expected": {"a": "1", "b": "2"}},
+            {"name": "Value with =", "args": ["token=abc=123"], "expected": {"token": "abc=123"}},
+            {"name": "Empty string", "args": [""], "expected": {}},
+        ],
+    },
+    "be-code-2": {
+        "code_language": "python",
+        "entry_point": "count_recent_requests",
+        "starter_code": "",
+        "test_cases": [
+            {"name": "Mixed timestamps", "args": [[1, 5, 8, 10, 12], 10, 5], "expected": 3},
+            {"name": "Empty list", "args": [[], 10, 5], "expected": 0},
+            {"name": "Exact boundary", "args": [[5, 10], 10, 5], "expected": 2},
+        ],
+    },
+    "py-hard-1": {
+        "code_language": "python",
+        "entry_point": "retry",
+        "starter_code": "",
+        "test_cases": [
+            {
+                "name": "Succeeds on 3rd attempt",
+                "mode": "retry_test",
+                "args": {"max_attempts": 3, "fail_times": 3, "expect_raise": False},
+                "display_input": "max_attempts=3, fails twice then returns 'ok'",
+                "expected": ["ok", 3],
+            },
+            {
+                "name": "Raises after max attempts",
+                "mode": "retry_test",
+                "args": {"max_attempts": 2, "fail_times": 5, "expect_raise": True},
+                "display_input": "max_attempts=2, always raises ValueError",
+                "expected": 2,
+            },
+        ],
+    },
+}
+
+for _q in QUESTIONS:
+    _suite = _CODING_SUITES.get(_q.id)
+    if _suite:
+        _q.code_language = str(_suite["code_language"])
+        _q.entry_point = str(_suite["entry_point"])
+        _q.starter_code = ""
+        _q.test_cases = list(_suite["test_cases"])  # type: ignore[arg-type]
+

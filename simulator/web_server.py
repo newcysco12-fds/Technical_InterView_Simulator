@@ -101,6 +101,13 @@ def create_handler(engine: InterviewEngine) -> type[BaseHTTPRequestHandler]:
                 )
                 return
 
+            if path == "/api/analytics":
+                query = urllib.parse.parse_qs(parsed.query)
+                candidate = (query.get("candidate", [""])[0] or "").strip()
+                role = (query.get("role", [""])[0] or "").strip()
+                self._send_json(engine.get_analytics(candidate_filter=candidate, role_filter=role))
+                return
+
             if path == "/api/sessions":
                 self._send_json({"sessions": engine.storage.list_sessions()})
                 return
@@ -175,7 +182,35 @@ def create_handler(engine: InterviewEngine) -> type[BaseHTTPRequestHandler]:
                     self._send_json(session.to_dict(), HTTPStatus.CREATED)
                     return
 
+                if path == "/api/code/run":
+                    body = self._read_json_body()
+                    result = engine.run_code(
+                        code_text=str(body.get("code_text", "")),
+                        question_id=body.get("question_id"),
+                        stdin_text=str(body.get("stdin_text", "")),
+                        run_tests=bool(body.get("run_tests", True)),
+                    )
+                    self._send_json(result)
+                    return
+
                 parts = [p for p in path.split("/") if p]
+                if len(parts) == 5 and parts[0] == "api" and parts[1] == "sessions" and parts[3] == "code" and parts[4] == "run":
+                    session_id = parts[2]
+                    session = engine.get_session(session_id)
+                    if session is None:
+                        self._send_json({"error": "Session not found."}, HTTPStatus.NOT_FOUND)
+                        return
+                    body = self._read_json_body()
+                    qid = body.get("question_id") or (session.pending_question.question_id if session.pending_question else None)
+                    result = engine.run_code(
+                        code_text=str(body.get("code_text", "")),
+                        question_id=qid,
+                        stdin_text=str(body.get("stdin_text", "")),
+                        run_tests=bool(body.get("run_tests", True)),
+                    )
+                    self._send_json(result)
+                    return
+
                 if len(parts) == 4 and parts[0] == "api" and parts[1] == "sessions":
                     session_id, action = parts[2], parts[3]
 
@@ -187,10 +222,23 @@ def create_handler(engine: InterviewEngine) -> type[BaseHTTPRequestHandler]:
                             code_text=str(body.get("code_text", "")),
                             elapsed_seconds=int(body.get("elapsed_seconds", 0)),
                             skipped=bool(body.get("skipped", False)),
+                            code_test_results=body.get("code_test_results"),
+                            input_mode=str(body.get("input_mode", "text")),
                         )
                         self._send_json(
                             {"session": session.to_dict(), "last_turn": turn.to_dict()}
                         )
+                        return
+
+                    if action == "voice":
+                        body = self._read_json_body()
+                        session = engine.append_voice_event(
+                            session_id=session_id,
+                            speaker=str(body.get("speaker", "candidate")),
+                            text=str(body.get("text", "")),
+                            source=str(body.get("source", "stt")),
+                        )
+                        self._send_json({"session": session.to_dict()})
                         return
 
                     if action == "hint":
